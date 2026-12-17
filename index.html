@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Operativo - Sistema Integral Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --accent: #f59e0b;
+            --purple: #a855f7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 15px; max-width: 950px; margin: 0 auto; padding-bottom: 60px; }
+
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--card-border); padding-bottom: 12px; margin-bottom: 20px; }
+        h1 { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); }
+        .subtitle { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* NAV WEEKS */
+        .week-selector { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 15px; margin-bottom: 20px; }
+        .btn { background: #334155; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .btn:hover { background: #475569; }
+        .btn-primary { background: var(--primary); color: #0f172a; }
+        .btn-primary:hover { background: #7dd3fc; }
+        .btn-success { background: var(--success); color: #0f172a; font-weight: 700; }
+        .btn-success:hover { background: #4ade80; }
+        .btn-help { background: var(--accent); color: #0f172a; font-weight: 700; }
+        .btn-help:hover { background: #fcd34d; }
+        .btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+
+        /* CARDS */
+        .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+        .card-header { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* TABLE */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th, td { border: 1px solid var(--card-border); padding: 8px; text-align: center; font-size: 0.85rem; }
+        th { background: #0f172a; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; }
+        td.param-name { text-align: left; font-weight: 600; width: 35%; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+        input[type="text"], input[type="number"], select, textarea { width: 100%; background: #0f172a; border: 1px solid var(--card-border); color: white; padding: 6px; border-radius: 4px; font-size: 0.85rem; }
+
+        /* STATS & BADGES */
+        .stat-badge { background: #0f172a; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--accent); }
+        .toast { display: none; background: var(--success); color: #0f172a; font-weight: 700; font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; margin-left: 8px; }
+
+        /* INCIDENCIAS & LOGS */
+        .log-item { background: #0f172a; border-left: 4px solid var(--primary); padding: 12px; border-radius: 0 6px 6px 0; margin-bottom: 10px; font-size: 0.85rem; }
+        .log-header { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center; }
+        .tag { font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; }
+        .tag-proceso { background: rgba(56, 189, 248, 0.2); color: var(--primary); }
+        .tag-expectativa { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+        .tag-comunicacion { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+        .tag-tecnica { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        
+        .log-field { margin-top: 6px; }
+        .log-field label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; display: block; }
+        .log-field div { color: #e2e8f0; font-size: 0.85rem; }
+
+        /* DECISOR Y AUTONOMIA */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .progress-bar-bg { background: #0f172a; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 6px; border: 1px solid var(--card-border); }
+        .progress-bar-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        /* MODALES */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-content { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px; }
+        .modal-body h3 { color: var(--primary); font-size: 0.95rem; margin-top: 15px; margin-bottom: 5px; text-transform: uppercase; }
+        .modal-body p, .modal-body li { font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
+        .modal-body ul { padding-left: 18px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Control Operativo</h1>
+            <div class="subtitle">Sistema de Ejecución Fina & Central de Activos</div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn btn-help" onclick="toggleModal('helpModal', true)">📖 Modo de uso</button>
+            <span id="currentYear" class="subtitle"></span>
+        </div>
+    </header>
+
+    <!-- SELECTOR DE SEMANA -->
+    <div class="week-selector">
+        <button class="btn" onclick="changeWeek(-1)">← Anterior</button>
+        <span id="weekLabel" style="font-weight: 700; font-size: 0.9rem;"></span>
+        <button class="btn" onclick="changeWeek(1)">Siguiente →</button>
+    </div>
+
+    <!-- MÓDULO I: MATRIZ DIARIA -->
+    <div class="card">
+        <div class="card-header">
+            <span>Módulo I: Registro Diario de Ejecución</span>
+            <span class="stat-badge" id="weeklyScore">Efectividad: 0%</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parámetro Operativo</th>
+                        <th>Lun</th>
+                        <th>Mar</th>
+                        <th>Mié</th>
+                        <th>Jue</th>
+                        <th>Vie</th>
+                        <th>Sáb</th>
+                        <th>Dom</th>
+                    </tr>
+                </thead>
+                <tbody id="matrixBody">
+                    <!-- Generado dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MÓDULO II: EXTRACTOR TÉCNICO INTERACTIVO -->
+    <div class="card">
+        <div class="card-header">
+            <span>Módulo II: Bitácora de Extracción Técnica (Desdramatización)</span>
+            <button class="btn btn-primary" onclick="toggleIncidenceForm()">+ Registrar Ficha</button>
+        </div>
+
+        <div id="incidenceForm" style="display:none; margin-bottom: 15px; background: #0f172a; padding: 12px; border-radius: 6px; border: 1px solid var(--card-border);">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 8px;">
+                <div>
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">CATEGORÍA DE LA FRICCIÓN:</label>
+                    <select id="incCategory">
+                        <option value="Proceso">Proceso / Sistema Rígido</option>
+                        <option value="Expectativa">Falla de Expectativa (Entorno Conservador)</option>
+                        <option value="Comunicación">Falla de Comunicación / Venta</option>
+                        <option value="Técnica">Falla Técnica / Ejecución Propia</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">SEVERIDAD / IMPACTO:</label>
+                    <select id="incImpact">
+                        <option value="Bajo">Bajo (Fricción Menor)</option>
+                        <option value="Medio">Medio (Bloqueo Temporal)</option>
+                        <option value="Alto">Alto (Rechazo / Parálisis)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 8px;">
+                <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">1. HECHO OBJETIVO (Acontecimientos fríos, sin juicios de valor):</label>
+                <input type="text" id="incFact" placeholder="Ej: Se presentó la propuesta de automatización y la gerencia no la trató.">
+            </div>
+            <div style="margin-bottom: 8px;">
+                <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">2. DATO TÉCNICO EXTRAÍDO (Análisis de causa raíz):</label>
+                <input type="text" id="incData" placeholder="Ej: La estructura no prioriza innovación, prioriza cero incertidumbre.">
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">3. AJUSTE Y REINTENTO INMEDIATO (Acción táctica):</label>
+                <input type="text" id="incAction" placeholder="Ej: Reencuadrar propuesta como 'ahorro de costos x' o guardarla para portafolio.">
+            </div>
+            <button class="btn btn-primary" onclick="saveIncidence()">Guardar Ficha en Bitácora</button>
+        </div>
+
+        <div id="incidencesList">
+            <!-- Registros almacenados -->
+        </div>
+    </div>
+
+    <!-- MÓDULOS III Y IV -->
+    <div class="grid-2">
+        <!-- MÓDULO III CON BOTÓN GUARDAR E HISTÓRICO -->
+        <div class="card">
+            <div class="card-header">
+                <span>Módulo III: Central de Activos</span>
+                <button class="btn btn-primary" style="padding:2px 8px; font-size:0.75rem;" onclick="openHistoryModal()">📜 Histórico Acumulado</button>
+            </div>
+            <div style="font-size: 0.8rem; line-height: 1.5;">
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">PROYECTO AUTÓNOMO EN FOCO ESTA SEMANA:</label>
+                    <input type="text" id="projName" placeholder="Ej: ButlerFlux / KRAST / Portafolio..." oninput="updateProgressBar()">
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                    <div>
+                        <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">HORAS FOCO SEMANALES:</label>
+                        <input type="number" id="projHours" placeholder="Ej: 6">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">% AVANCE DEL ACTIVO:</label>
+                        <input type="number" id="projProgress" min="0" max="100" placeholder="0-100%" oninput="updateProgressBar()">
+                    </div>
+                </div>
+
+                <div class="progress-bar-bg" style="margin-bottom: 12px;">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">ENTREGABLE FÍSICO / DIGITAL DE LA SEMANA:</label>
+                    <input type="text" id="projDeliverable" placeholder="Ej: Script Python terminado, render B&N cerrado, etc.">
+                </div>
+
+                <div style="background: #0f172a; padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); margin-bottom: 12px;">
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">CHECKLIST DE AUTONOMÍA:</label><br>
+                    <label><input type="checkbox" id="p1"> Inversión de tiempo innegociable cumplida.</label><br>
+                    <label><input type="checkbox" id="p2"> Hito técnico resuelto sin buscar validación externa.</label>
+                </div>
+
+                <div style="display:flex; align-items:center;">
+                    <button class="btn btn-success" style="width:100%;" onclick="saveModule3Explicit()">💾 Guardar Activo Semanal</button>
+                    <span id="saveToast" class="toast">✓ Guardado</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO IV INTERACTIVO -->
+        <div class="card">
+            <div class="card-header">
+                <span>Módulo IV: Decisor Laboral / Evaluador</span>
+                <button class="btn btn-primary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="toggleProposalForm()">+ Evaluar Idea</button>
+            </div>
+
+            <div id="proposalForm" style="display:none; margin-bottom: 12px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+                <div style="margin-bottom: 8px;">
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">CONCEPTO / IDEA A PROPONER:</label>
+                    <input type="text" id="propTitle" placeholder="Ej: Automatizar planillas de inspección con Python">
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 0.7rem; color: var(--text-muted); font-weight:700;">¿REDUCE COSTOS DIRECTOS O AHORRA TIEMPO OPERATIVO INMEDIATO?</label>
+                    <select id="propReduces">
+                        <option value="YES">SÍ — Reduce dinero o tiempo cuantificable</option>
+                        <option value="NO">NO — Es innovación pura / mejora metodológica</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="saveProposal()">Procesar y Guardar Dictamen</button>
+            </div>
+
+            <div id="proposalsList" style="font-size: 0.8rem;">
+                <!-- Lista de propuestas filtradas -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MODO DE USO -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size:1.1rem; color:var(--primary); text-transform:uppercase;">📖 Guía de Operación del Sistema</h2>
+                <button class="btn btn-danger" onclick="toggleModal('helpModal', false)">Cerrar [X]</button>
+            </div>
+            <div class="modal-body">
+                <p>Este sistema opera como un tablero de comandos frío para formatear la conducta y eliminar la rumiación o el desgaste emocional.</p>
+                
+                <h3>Módulo I: Matriz Diaria (El Cronómetro)</h3>
+                <ul>
+                    <li><strong>Inicio sin Diálogo:</strong> Marcá si arrancaste la tarea sin negociar ni evaluar tu estado de ánimo (menos de 10 segundos de duda).</li>
+                    <li><strong>Fricción Cero:</strong> Marcá si dejaste el entorno o la mesa lista la sesión previa.</li>
+                    <li><strong>Bloque Atómico:</strong> Marcá si cerraste un bloque de foco exclusivo en 1 sola tarea.</li>
+                    <li><strong>Iteraciones / Volumen:</strong> Escribí la cifra bruta producida (ej: 3 bocetos, 1 script, 20 páginas).</li>
+                </ul>
+
+                <h3>Módulo II: Extractor Técnico (Desdramatización)</h3>
+                <p>Usa la ficha para registrar errores, propuestas rechazadas o bloqueos del entorno. Forzá a tu mente a analizar los hechos de forma objetiva sin juicios de valor personal.</p>
+
+                <h3>Módulo III: Central de Activos</h3>
+                <p>Cargá las horas foco, porcentaje de avance y entregables de tu proyecto autónomo. Tocá <strong>"💾 Guardar Activo Semanal"</strong> para registrar la semana y consultá tu evolución histórica con el botón <strong>"📜 Histórico Acumulado"</strong>.</p>
+
+                <h3>Módulo IV: Decisor Laboral</h3>
+                <p>Cargá cualquier idea que quieras proponer en tu trabajo. El filtro evaluará si reduce costos/tiempo para darte la orden táctica: presentarla o guardarla para tu activo propio.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTÓRICO ACUMULADO DEL MÓDULO III -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="font-size:1.1rem; color:var(--primary); text-transform:uppercase;">📜 Histórico Acumulado de Activos (Módulo III)</h2>
+                <button class="btn btn-danger" onclick="toggleModal('historyModal', false)">Cerrar [X]</button>
+            </div>
+            <div class="modal-body" id="historyModalContent">
+                <!-- Generado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWeekOffset = 0;
+        const parameters = [
+            { id: 'start', name: 'Inicio sin Diálogo (<10s)' },
+            { id: 'friction', name: 'Fricción Cero (Entorno Listo)' },
+            { id: 'atomic', name: 'Bloque Atómico CERRADO' },
+            { id: 'volume', name: 'Iteraciones / Volumen (Cant.)', type: 'text' }
+        ];
+
+        function getWeekKey(offset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + (offset * 7));
+            const firstDayOfYear = new Date(d.getFullYear(), 0, 1);
+            const pastDaysOfYear = (d - firstDayOfYear) / 86400000;
+            const weekNum = Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+            return `${d.getFullYear()}-W${weekNum}`;
+        }
+
+        function init() {
+            document.getElementById('currentYear').innerText = new Date().getFullYear();
+            renderWeek();
+        }
+
+        function toggleModal(modalId, show) {
+            document.getElementById(modalId).style.display = show ? 'flex' : 'none';
+        }
+
+        function changeWeek(direction) {
+            currentWeekOffset += direction;
+            renderWeek();
+        }
+
+        function renderWeek() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            document.getElementById('weekLabel').innerText = `SEMANA: ${weekKey}`;
+            
+            // Cargar Módulo I
+            const data = JSON.parse(localStorage.getItem(`data_${weekKey}`)) || {};
+            const tbody = document.getElementById('matrixBody');
+            tbody.innerHTML = '';
+
+            let totalChecks = 0;
+            let possibleChecks = 0;
+
+            parameters.forEach(param => {
+                const tr = document.createElement('tr');
+                let html = `<td class="param-name">${param.name}</td>`;
+
+                for (let i = 0; i < 7; i++) {
+                    const cellKey = `${param.id}_${i}`;
+                    const val = data[cellKey] || '';
+
+                    if (param.type === 'text') {
+                        html += `<td><input type="text" value="${val}" onchange="saveData('${cellKey}', this.value)" style="text-align:center;"></td>`;
+                    } else {
+                        const checked = val === true ? 'checked' : '';
+                        if (val === true) totalChecks++;
+                        possibleChecks++;
+                        html += `<td><input type="checkbox" ${checked} onchange="saveData('${cellKey}', this.checked)"></td>`;
+                    }
+                }
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            });
+
+            const pct = possibleChecks > 0 ? Math.round((totalChecks / possibleChecks) * 100) : 0;
+            document.getElementById('weeklyScore').innerText = `Efectividad: ${pct}%`;
+
+            renderIncidences();
+            loadModule3();
+            renderProposals();
+        }
+
+        function saveData(cellKey, val) {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const data = JSON.parse(localStorage.getItem(`data_${weekKey}`)) || {};
+            data[cellKey] = val;
+            localStorage.setItem(`data_${weekKey}`, JSON.stringify(data));
+            renderWeek();
+        }
+
+        /* MÓDULO II: INCIDENCIAS */
+        function toggleIncidenceForm() {
+            const f = document.getElementById('incidenceForm');
+            f.style.display = f.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveIncidence() {
+            const category = document.getElementById('incCategory').value;
+            const impact = document.getElementById('incImpact').value;
+            const fact = document.getElementById('incFact').value;
+            const data = document.getElementById('incData').value;
+            const action = document.getElementById('incAction').value;
+
+            if (!fact) return;
+
+            const weekKey = getWeekKey(currentWeekOffset);
+            const incidences = JSON.parse(localStorage.getItem(`inc_${weekKey}`)) || [];
+
+            incidences.push({ id: Date.now(), category, impact, fact, data, action, date: new Date().toLocaleDateString() });
+            localStorage.setItem(`inc_${weekKey}`, JSON.stringify(incidences));
+
+            document.getElementById('incFact').value = '';
+            document.getElementById('incData').value = '';
+            document.getElementById('incAction').value = '';
+            toggleIncidenceForm();
+            renderIncidences();
+        }
+
+        function deleteIncidence(id) {
+            const weekKey = getWeekKey(currentWeekOffset);
+            let incidences = JSON.parse(localStorage.getItem(`inc_${weekKey}`)) || [];
+            incidences = incidences.filter(inc => inc.id !== id);
+            localStorage.setItem(`inc_${weekKey}`, JSON.stringify(incidences));
+            renderIncidences();
+        }
+
+        function renderIncidences() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const incidences = JSON.parse(localStorage.getItem(`inc_${weekKey}`)) || [];
+            const container = document.getElementById('incidencesList');
+
+            if (incidences.length === 0) {
+                container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding: 10px;">Sin registros en esta semana.</div>';
+                return;
+            }
+
+            container.innerHTML = incidences.map(inc => {
+                const tagClass = `tag-${(inc.category || 'proceso').toLowerCase()}`;
+                return `
+                <div class="log-item">
+                    <div class="log-header">
+                        <span class="tag ${tagClass}">${inc.category || 'General'}</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">${inc.date} | Impacto: <strong>${inc.impact || 'Medio'}</strong></span>
+                        <button class="btn btn-danger" style="padding:2px 6px; font-size:0.7rem;" onclick="deleteIncidence(${inc.id})">Eliminar</button>
+                    </div>
+                    <div class="log-field">
+                        <label>Hecho Objetivo:</label>
+                        <div>${inc.fact}</div>
+                    </div>
+                    <div class="log-field">
+                        <label>Dato Técnico Extraído:</label>
+                        <div style="color:var(--primary);">${inc.data}</div>
+                    </div>
+                    <div class="log-field">
+                        <label>Ajuste y Reintento Inmediato:</label>
+                        <div style="color:var(--success); font-weight:600;">${inc.action}</div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        /* MÓDULO III: GUARDADO EXPLÍCITO Y HISTÓRICO */
+        function updateProgressBar() {
+            const progress = document.getElementById('projProgress').value || 0;
+            document.getElementById('progressFill').style.width = `${Math.min(100, Math.max(0, progress))}%`;
+        }
+
+        function saveModule3Explicit() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const progress = document.getElementById('projProgress').value || 0;
+            
+            const m3Data = {
+                projName: document.getElementById('projName').value,
+                projHours: document.getElementById('projHours').value,
+                projProgress: progress,
+                projDeliverable: document.getElementById('projDeliverable').value,
+                p1: document.getElementById('p1').checked,
+                p2: document.getElementById('p2').checked,
+                savedAt: new Date().toLocaleDateString()
+            };
+
+            localStorage.setItem(`m3_${weekKey}`, JSON.stringify(m3Data));
+
+            // Feedback visual
+            const toast = document.getElementById('saveToast');
+            toast.style.display = 'inline-block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        function loadModule3() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const m3Data = JSON.parse(localStorage.getItem(`m3_${weekKey}`)) || {};
+            
+            document.getElementById('projName').value = m3Data.projName || '';
+            document.getElementById('projHours').value = m3Data.projHours || '';
+            document.getElementById('projProgress').value = m3Data.projProgress || '';
+            document.getElementById('projDeliverable').value = m3Data.projDeliverable || '';
+            document.getElementById('p1').checked = !!m3Data.p1;
+            document.getElementById('p2').checked = !!m3Data.p2;
+
+            updateProgressBar();
+        }
+
+        function openHistoryModal() {
+            const container = document.getElementById('historyModalContent');
+            let html = '';
+            let found = false;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('m3_')) {
+                    found = true;
+                    const weekName = key.replace('m3_', '');
+                    const m3 = JSON.parse(localStorage.getItem(key)) || {};
+                    
+                    html += `
+                        <div style="background:#0f172a; border:1px solid var(--card-border); padding:12px; border-radius:6px; margin-bottom:10px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--card-border); padding-bottom:4px;">
+                                <strong style="color:var(--primary); font-size:0.85rem;">SEMANA ${weekName}</strong>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">${m3.savedAt || 'Registrado'}</span>
+                            </div>
+                            <div style="font-size:0.85rem; line-height:1.5;">
+                                <p><strong>Proyecto:</strong> ${m3.projName || 'Sin definir'}</p>
+                                <p><strong>Horas Foco:</strong> ${m3.projHours || 0} hs | <strong>Avance:</strong> ${m3.projProgress || 0}%</p>
+                                <p><strong>Entregable:</strong> <span style="color:var(--success);">${m3.projDeliverable || 'Sin entregable cargado'}</span></p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            if (!found) {
+                html = '<div style="font-size:0.85rem; color:var(--text-muted); text-align:center; padding:20px;">Aún no guardaste registros históricos del Módulo III.</div>';
+            }
+
+            container.innerHTML = html;
+            toggleModal('historyModal', true);
+        }
+
+        /* MÓDULO IV: PROPUESTAS */
+        function toggleProposalForm() {
+            const f = document.getElementById('proposalForm');
+            f.style.display = f.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveProposal() {
+            const title = document.getElementById('propTitle').value;
+            const reduces = document.getElementById('propReduces').value;
+
+            if (!title) return;
+
+            const weekKey = getWeekKey(currentWeekOffset);
+            const proposals = JSON.parse(localStorage.getItem(`prop_${weekKey}`)) || [];
+
+            proposals.push({ id: Date.now(), title, reduces, date: new Date().toLocaleDateString() });
+            localStorage.setItem(`prop_${weekKey}`, JSON.stringify(proposals));
+
+            document.getElementById('propTitle').value = '';
+            toggleProposalForm();
+            renderProposals();
+        }
+
+        function deleteProposal(id) {
+            const weekKey = getWeekKey(currentWeekOffset);
+            let proposals = JSON.parse(localStorage.getItem(`prop_${weekKey}`)) || [];
+            proposals = proposals.filter(p => p.id !== id);
+            localStorage.setItem(`prop_${weekKey}`, JSON.stringify(proposals));
+            renderProposals();
+        }
+
+        function renderProposals() {
+            const weekKey = getWeekKey(currentWeekOffset);
+            const proposals = JSON.parse(localStorage.getItem(`prop_${weekKey}`)) || [];
+            const container = document.getElementById('proposalsList');
+
+            if (proposals.length === 0) {
+                container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding: 10px;">Sin propuestas evaluadas en esta semana.</div>';
+                return;
+            }
+
+            container.innerHTML = proposals.map(p => {
+                const isYes = p.reduces === 'YES';
+                const borderColor = isYes ? 'var(--success)' : 'var(--danger)';
+                const badgeText = isYes ? 'SÍ REDUCE COSTOS' : 'INNOVACIÓN PURA';
+                const badgeColor = isYes ? 'var(--success)' : 'var(--danger)';
+                const actionText = isYes 
+                    ? '<strong>DICTAMEN:</strong> Presentar enfocado exclusivamente en ahorro cuantificable de dinero o tiempo.' 
+                    : '<strong>DICTAMEN:</strong> Cero desgaste energético. Guardar desarrollo para el Módulo III (Activo Propio).';
+
+                return `
+                <div style="background:#0f172a; border-left: 3px solid ${borderColor}; padding: 10px; border-radius: 0 4px 4px 0; margin-bottom: 8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                        <span style="font-weight:700; color:white;">${p.title}</span>
+                        <button class="btn btn-danger" style="padding:1px 5px; font-size:0.65rem;" onclick="deleteProposal(${p.id})">x</button>
+                    </div>
+                    <div style="font-size:0.7rem; color:${badgeColor}; font-weight:700; margin-bottom: 4px;">[${badgeText}]</div>
+                    <div style="font-size:0.75rem; color:#cbd5e1;">${actionText}</div>
+                </div>
+            `}).join('');
+        }
+
+        init();
+    </script>
+</body>
+</html>
